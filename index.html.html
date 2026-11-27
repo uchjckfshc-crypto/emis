@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام معلومات التربية EMIS - استمارة البيانات الشخصية</title>
+  <!-- خط تجوال العربي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- أيقونات Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    :root {
+      --q-primary: #1976D2;
+      --q-primary-dark: #1565C0;
+      --q-negative: #C10015;
+      --q-positive: #21BA45;
+      --q-dark: #1D1D1D;
+      --bg-page: #f4f6f9;
+      --border-color: #c2c2c2;
+      --text-main: #2c3e50;
+      --text-muted: #6c757d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding-bottom: 50px;
+    }
+
+    /* الشريط العلوي */
+    .q-header {
+      background-color: var(--q-primary);
+      color: white;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .btn-admin-toggle {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-admin-toggle:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-admin-toggle.active-admin {
+      background-color: #ff9800;
+      border-color: #ff9800;
+      color: #fff;
+    }
+
+    /* الحاوية الرئيسية */
+    .container {
+      max-width: 1050px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .q-card {
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.12), 0 2px 2px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+    }
+
+    /* عناوين الأقسام */
+    .section-header {
+      color: var(--q-primary);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      margin-top: 20px;
+    }
+
+    .section-header:first-child {
+      margin-top: 0;
+    }
+
+    .q-separator {
+      border: none;
+      border-top: 1px solid #e0e0e0;
+      margin-bottom: 18px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      gap: 16px;
+    }
+
+    .form-label {
+      width: 180px;
+      flex-shrink: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #333;
+      padding-top: 9px;
+    }
+
+    .required-star {
+      color: var(--q-negative);
+      margin-right: 2px;
+    }
+
+    .field-wrapper {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .q-input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background: #fff;
+      min-height: 40px;
+      padding: 0 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .q-input-box:focus-within {
+      border-color: var(--q-primary);
+      box-shadow: 0 0 0 1px var(--q-primary);
+    }
+
+    .q-input-box.has-error {
+      border-color: var(--q-negative);
+      border-width: 1.5px;
+    }
+
+    .q-input-box input,
+    .q-input-box select {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.95rem;
+      color: #222;
+      padding: 8px 0;
+    }
+
+    .error-icon {
+      color: var(--q-negative);
+      font-size: 20px;
+      display: none;
+      margin-right: 6px;
+    }
+
+    .q-input-box.has-error .error-icon {
+      display: inline-block;
+    }
+
+    .error-message {
+      color: var(--q-negative);
+      font-size: 0.78rem;
+      margin-top: 4px;
+      padding-right: 4px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .field-wrapper.show-error .error-message {
+      display: block;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 20px 0;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--q-primary);
+      cursor: pointer;
+    }
+
+    .image-upload-container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar-box {
+      width: 76px;
+      height: 76px;
+      border-radius: 6px;
+      border: 1.5px dashed #b0bec5;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .avatar-box:hover {
+      border-color: var(--q-primary);
+    }
+
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-box .material-icons {
+      color: #78909c;
+      font-size: 26px;
+    }
+
+    .upload-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .form-actions {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 10px 24px;
+      border-radius: 4px;
+      border: none;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary { background-color: var(--q-primary); color: white; }
+    .btn-primary:hover { background-color: var(--q-primary-dark); }
+    .btn-secondary { background-color: #e0e0e0; color: #333; }
+    .btn-secondary:hover { background-color: #d5d5d5; }
+    .btn-word { background-color: #185abd; color: white; }
+    .btn-word:hover { background-color: #103f8a; }
+    .btn-success { background-color: #1e7e34; color: white; }
+    .btn-success:hover { background-color: #155724; }
+    .btn-danger { background-color: var(--q-negative); color: white; padding: 6px 10px; font-size: 0.82rem; }
+    .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: white;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-card.large { max-width: 750px; max-height: 90vh; overflow-y: auto; }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-header h3 { color: var(--q-primary); font-size: 1.15rem; }
+    .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #666; }
+
+    #adminSection { display: none; }
+
+    .admin-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-right: 4px solid var(--q-primary);
+      padding: 14px;
+      border-radius: 6px;
+    }
+
+    .stat-card .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--q-primary); }
+    .stat-card .stat-title { font-size: 0.85rem; color: var(--text-muted); }
+
+    .search-bar { margin-bottom: 16px; }
+    .table-responsive { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid #e0e0e0; }
+    th { background-color: #f1f5f9; color: #1e293b; font-weight: 700; }
+    tr:hover { background-color: #f8fafc; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .detail-item {
+      background: #f9f9f9;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid #eee;
+    }
+
+    .detail-item strong { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2px; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      background: #323232;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 2000;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: #1e7e34; }
+    .toast.error { background: var(--q-negative); }
+
+    @media (max-width: 700px) {
+      .form-row { flex-direction: column; gap: 6px; }
+      .form-label { width: 100%; padding-top: 0; }
+    }
+  </style>
+
+  <!-- ربط مكتبات Firebase الإصدار الحديث (Modular SDK عبر CDN) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCmC7860kEn3Lg7Gjya-O2FVUvrc2oT0WE",
+      authDomain: "emis-6c48c.firebaseapp.com",
+      projectId: "emis-6c48c",
+      storageBucket: "emis-6c48c.firebasestorage.app",
+      messagingSenderId: "11930369265",
+      appId: "1:11930369265:web:afaa9594e24d8ee8193d50",
+      measurementId: "G-60QLEETC9P"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // جعل الدوال متاحة عالمياً في المتصفح
+    window.fbSaveStudent = async function(recordId, recordData) {
+      await set(ref(db, 'students/' + recordId), recordData);
+    };
+
+    window.fbListenStudents = function(callback) {
+      onValue(ref(db, 'students'), (snapshot) => {
+        const data = snapshot.val();
+        const records = [];
+        if (data) {
+          Object.keys(data).forEach(key => {
+            records.unshift(data[key]);
+          });
+        }
+        callback(records);
+      });
+    };
+
+    window.fbDeleteStudent = async function(recordId) {
+      await remove(ref(db, 'students/' + recordId));
+    };
+  </script>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="q-header">
+    <div class="header-title">
+      <span class="material-icons">assignment_ind</span>
+      <span>نظام معلومات التربية (EMIS) - استمارة البيانات</span>
+    </div>
+    <button id="adminToggleBtn" class="btn-admin-toggle" onclick="handleAdminButtonClick()">
+      <span class="material-icons">admin_panel_settings</span>
+      <span id="adminBtnText">دخول الأدمن</span>
+    </button>
+  </header>
+
+  <div class="container">
+    <!-- استمارة الطالب -->
+    <div id="formSection" class="q-card">
+      <form id="emisForm" novalidate>
+        <div class="section-header">الاسم الكامل</div>
+        <hr class="q-separator">
+
+        <div class="form-row">
+          <label class="form-label" for="firstName">الإسم <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-firstName">
+            <div class="q-input-box" id="box-firstName">
+              <input type="text" id="firstName" placeholder="أدخل الإسم" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">الإسم مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="fatherName">إسم الأب <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-fatherName">
+            <div class="q-input-box" id="box-fatherName">
+              <input type="text" id="fatherName" placeholder="أدخل إسم الأب" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">إسم الأب مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="grandFatherName">اسم والد الأب <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-grandFatherName">
+            <div class="q-input-box" id="box-grandFatherName">
+              <input type="text" id="grandFatherName" placeholder="أدخل اسم والد الأب" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">اسم والد الأب مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="greatGrandFatherName">اسم جد الأب <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-greatGrandFatherName">
+            <div class="q-input-box" id="box-greatGrandFatherName">
+              <input type="text" id="greatGrandFatherName" placeholder="أدخل اسم جد الأب" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">اسم جد الأب مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="surname">اللقب <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-surname">
+            <div class="q-input-box" id="box-surname">
+              <input type="text" id="surname" placeholder="أدخل اللقب" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">اللقب مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="motherName">إسم الأم <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-motherName">
+            <div class="q-input-box" id="box-motherName">
+              <input type="text" id="motherName" placeholder="أدخل إسم الأم" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">إسم الأم مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="motherFatherName">اسم والد الأم <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-motherFatherName">
+            <div class="q-input-box" id="box-motherFatherName">
+              <input type="text" id="motherFatherName" placeholder="أدخل اسم والد الأم" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">اسم والد الأم مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="motherGrandFatherName">اسم جد الأم <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-motherGrandFatherName">
+            <div class="q-input-box" id="box-motherGrandFatherName">
+              <input type="text" id="motherGrandFatherName" placeholder="أدخل اسم جد الأم" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">اسم جد الأم مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="birthDate">تاريخ التولّد <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-birthDate">
+            <div class="q-input-box" id="box-birthDate">
+              <input type="date" id="birthDate" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">تاريخ التولّد مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="birthPlace">محل الولادة</label>
+          <div class="field-wrapper">
+            <div class="q-input-box">
+              <select id="birthPlace">
+                <option value="">اختر محل الولادة</option>
+                <option value="بغداد">بغداد</option>
+                <option value="المثنى">المثنى</option>
+                <option value="البصرة">البصرة</option>
+                <option value="نينوى">نينوى</option>
+                <option value="أربيل">أربيل</option>
+                <option value="النجف">النجف</option>
+                <option value="كربلاء">كربلاء</option>
+                <option value="ذي قار">ذي قار</option>
+                <option value="الأنبار">الأنبار</option>
+                <option value="ديالى">ديالى</option>
+                <option value="بابل">بابل</option>
+                <option value="واسط">واسط</option>
+                <option value="ميسان">ميسان</option>
+                <option value="القادسية">القادسية</option>
+                <option value="صلاح الدين">صلاح الدين</option>
+                <option value="كركوك">كركوك</option>
+                <option value="السليمانية">السليمانية</option>
+                <option value="دهوك">دهوك</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">وثيقة التعريف</div>
+        <hr class="q-separator">
+
+        <div class="form-row">
+          <label class="form-label" for="idType">نوع الهوية <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-idType">
+            <div class="q-input-box" id="box-idType">
+              <select id="idType" required>
+                <option value="">اختر نوع الهوية</option>
+                <option value="البطاقة الوطنية الموحدة">البطاقة الوطنية الموحدة</option>
+                <option value="هوية الأحوال المدنية">هوية الأحوال المدنية</option>
+                <option value="جواز سفر">جواز سفر</option>
+                <option value="بطاقة سكن">بطاقة سكن</option>
+              </select>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">نوع الهوية مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="issueCountry">بلد الإصدار <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-issueCountry">
+            <div class="q-input-box" id="box-issueCountry">
+              <select id="issueCountry" required>
+                <option value="العراق" selected>العراق</option>
+                <option value="الأردن">الأردن</option>
+                <option value="سوريا">سوريا</option>
+                <option value="لبنان">لبنان</option>
+                <option value="مصر">مصر</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">بلد الإصدار مطلوب</div>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="includeFatherId" onchange="toggleFatherIdField()">
+          <span>إدخال هوية الأب؟</span>
+        </label>
+
+        <div class="form-row" id="fatherIdRow" style="display: none;">
+          <label class="form-label" for="fatherIdNumber">رقم هوية الأب</label>
+          <div class="field-wrapper">
+            <div class="q-input-box">
+              <input type="text" id="fatherIdNumber" placeholder="أدخل رقم البطاقة الوطنية أو هوية الأب">
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">معلومات إضافية والتواصل</div>
+        <hr class="q-separator">
+
+        <div class="form-row">
+          <label class="form-label" for="statNumber">الرقم الإحصائي</label>
+          <div class="field-wrapper">
+            <div class="q-input-box">
+              <input type="text" id="statNumber" placeholder="أدخل الرقم الإحصائي">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label">الصورة الشخصية</label>
+          <div class="field-wrapper">
+            <div class="image-upload-container">
+              <div class="avatar-box" onclick="document.getElementById('avatarInput').click()" title="اضغط لاختيار صورة">
+                <img id="avatarPreview" style="display: none;" alt="الصورة الشخصية">
+                <span id="avatarIcon" class="material-icons">camera_alt</span>
+              </div>
+              <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif" style="display: none;" onchange="handleAvatarChange(event)">
+              <div class="upload-hint">
+                <div><span class="material-icons" style="font-size:15px; vertical-align:middle;">info</span> انقر على الصورة لاختيار صورة شخصية</div>
+                <div>مسموح بصيغ JPG أو PNG. الحد الأقصى للحجم 2MB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="gender">الجنس <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-gender">
+            <div class="q-input-box" id="box-gender">
+              <select id="gender" required>
+                <option value="">اختر الجنس</option>
+                <option value="ذكر">ذكر</option>
+                <option value="أنثى">أنثى</option>
+              </select>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">الجنس مطلوب</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="nationality">الجنسية <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-nationality">
+            <div class="q-input-box" id="box-nationality">
+              <select id="nationality" required>
+                <option value="">اختر الجنسية</option>
+                <option value="عراقي" selected>عراقي</option>
+                <option value="عربي">عربي</option>
+                <option value="أجنبي">أجنبي</option>
+              </select>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">الجنسية مطلوبة</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="hometown">مسقط الرأس</label>
+          <div class="field-wrapper">
+            <div class="q-input-box">
+              <input type="text" id="hometown" placeholder="أدخل مسقط الرأس">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="motherTongue">اللغة الأم <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-motherTongue">
+            <div class="q-input-box" id="box-motherTongue">
+              <select id="motherTongue" required>
+                <option value="">اختر اللغة الأم</option>
+                <option value="العربية" selected>العربية</option>
+                <option value="الكردية">الكردية</option>
+                <option value="التركمانية">التركمانية</option>
+                <option value="السريانية">السريانية</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">اللغة الأم مطلوبة</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="bloodType">فئة الدم</label>
+          <div class="field-wrapper">
+            <div class="q-input-box">
+              <select id="bloodType">
+                <option value="">اختر فئة الدم</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="religion">الديانة <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-religion">
+            <div class="q-input-box" id="box-religion">
+              <select id="religion" required>
+                <option value="">اختر الديانة</option>
+                <option value="مسلم" selected>مسلم</option>
+                <option value="مسيحي">مسيحي</option>
+                <option value="صابئي">صابئي</option>
+                <option value="إيزيدي">إيزيدي</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">الديانة مطلوبة</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="phone">رقم الهاتف <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-phone">
+            <div class="q-input-box" id="box-phone">
+              <input type="tel" id="phone" maxlength="11" placeholder="أدخل رقم الهاتف (11 رقم)" required>
+              <span class="material-icons error-icon">error</span>
+            </div>
+            <div class="error-message">رقم الهاتف مطلوب (11 رقم)</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="notes">ملاحظات</label>
+          <div class="field-wrapper">
+            <div class="q-input-box">
+              <input type="text" id="notes" placeholder="أدخل ملاحظات">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="resetForm()">
+            <span class="material-icons">refresh</span> تفريغ الحقول
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <span class="material-icons">save</span> حفظ وإرسال البيانات
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- لوحة تحكم الأدمن -->
+    <div id="adminSection" class="q-card">
+      <div class="admin-top-bar">
+        <div>
+          <h2 style="color: var(--q-primary); font-size: 1.3rem;">لوحة تحكم الأدمن - تنزيل مستندات الطلاب</h2>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">يمكنك تنزيل استمارة أي طالب كملف مستند Word منسق أو طباعتها</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-word btn-sm" onclick="downloadAllAsWordDoc()">
+            <span class="material-icons">description</span> تنزيل مستند شامل للجميع (Word)
+          </button>
+          <button class="btn btn-success btn-sm" onclick="exportToCSV()">
+            <span class="material-icons">table_view</span> تنزيل Excel (CSV)
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="switchToFormView()">
+            <span class="material-icons">arrow_forward</span> العودة للاستمارة
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-title">إجمالي الطلاب المسجلين</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statMales">0</div>
+          <div class="stat-title">الذكور</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statFemales">0</div>
+          <div class="stat-title">الإناث</div>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <div class="q-input-box">
+          <span class="material-icons" style="color: #888; margin-left: 8px;">search</span>
+          <input type="text" id="adminSearch" placeholder="ابحث بالاسم الرباعي، اللقب، أو رقم الهاتف..." onkeyup="renderAdminTable()">
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم الكامل واللقب</th>
+              <th>تاريخ التولّد</th>
+              <th>الجنس</th>
+              <th>رقم الهاتف</th>
+              <th>تنزيل المستند</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody">
+            <!-- يتم التعبئة تلقائياً من سيرفر فايربيس -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة مرور الأدمن -->
+  <div id="passwordModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>تسجيل دخول الأدمن</h3>
+        <button class="close-btn" onclick="closePasswordModal()">×</button>
+      </div>
+      <form onsubmit="verifyAdminPassword(event)">
+        <p style="font-size: 0.9rem; color: #555; margin-bottom: 12px;">أدخل كلمة المرور للوصول إلى السجلات:</p>
+        <div class="q-input-box" style="margin-bottom: 8px;">
+          <input type="password" id="adminPasswordInput" placeholder="أدخل كلمة المرور" required>
+        </div>
+        <div id="passError" style="color: var(--q-negative); font-size: 0.85rem; display: none; margin-bottom: 12px;">
+          كلمة المرور غير صحيحة!
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closePasswordModal()">إلغاء</button>
+          <button type="submit" class="btn btn-primary btn-sm">دخول</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تفاصيل الطالب -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal-card large">
+      <div class="modal-header">
+        <h3>استمارة الطالب الكاملة</h3>
+        <button class="close-btn" onclick="closeDetailModal()">×</button>
+      </div>
+      <div id="detailModalContent"></div>
+      <div id="detailModalFooter" style="margin-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار Toast -->
+  <div id="toast" class="toast">
+    <span class="material-icons" id="toastIcon">check_circle</span>
+    <span id="toastMsg">تم الحفظ بنجاح</span>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "amjad123";
+    let isAdminLoggedIn = false;
+    let currentAvatarBase64 = "";
+    let cachedRecords = [];
+
+    const requiredFields = [
+      "firstName", "fatherName", "grandFatherName", "greatGrandFatherName", "surname",
+      "motherName", "motherFatherName", "motherGrandFatherName", "birthDate",
+      "idType", "issueCountry", "gender", "nationality", "motherTongue", "religion", "phone"
+    ];
+
+    requiredFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", () => validateSingleField(id));
+        el.addEventListener("change", () => validateSingleField(id));
+      }
+    });
+
+    document.getElementById("phone").addEventListener("input", function () {
+      this.value = this.value.replace(/[^0-9]/g, "");
+    });
+
+    function validateSingleField(id) {
+      const el = document.getElementById(id);
+      const box = document.getElementById("box-" + id);
+      const wrap = document.getElementById("wrap-" + id);
+      if (!el || !box || !wrap) return true;
+
+      let isValid = el.value.trim() !== "";
+      if (id === "phone" && isValid) {
+        isValid = el.value.trim().length === 11;
+      }
+
+      if (!isValid) {
+        box.classList.add("has-error");
+        wrap.classList.add("show-error");
+      } else {
+        box.classList.remove("has-error");
+        wrap.classList.remove("show-error");
+      }
+      return isValid;
+    }
+
+    function toggleFatherIdField() {
+      const checked = document.getElementById("includeFatherId").checked;
+      document.getElementById("fatherIdRow").style.display = checked ? "flex" : "none";
+    }
+
+    function handleAvatarChange(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (file.size > 2 * 1024 * 1024) {
+        showToast("حجم الصورة يتجاوز الحد الأقصى (2MB)", "error");
+        event.target.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxDim = 200;
+          let w = img.width, h = img.height;
+          if (w > h) { if (w > maxDim) { h *= maxDim / w; w = maxDim; } }
+          else { if (h > maxDim) { w *= maxDim / h; h = maxDim; } }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          currentAvatarBase64 = canvas.toDataURL("image/jpeg", 0.75);
+
+          const preview = document.getElementById("avatarPreview");
+          preview.src = currentAvatarBase64;
+          preview.style.display = "block";
+          document.getElementById("avatarIcon").style.display = "none";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // إرسال البيانات لسيرفر فايربيس
+    document.getElementById("emisForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      let allValid = true;
+      let firstInvalidEl = null;
+
+      requiredFields.forEach(id => {
+        const valid = validateSingleField(id);
+        if (!valid) {
+          allValid = false;
+          if (!firstInvalidEl) firstInvalidEl = document.getElementById(id);
+        }
+      });
+
+      if (!allValid) {
+        showToast("يرجى إكمال جميع الحقول الإجبارية المطلوبة (*)", "error");
+        if (firstInvalidEl) firstInvalidEl.focus();
+        return;
+      }
+
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="material-icons">hourglass_top</span> جاري الحفظ في السيرفر...`;
+
+      const recordId = Date.now();
+      const record = {
+        id: recordId,
+        createdAt: new Date().toLocaleDateString("ar-IQ"),
+        firstName: document.getElementById("firstName").value.trim(),
+        fatherName: document.getElementById("fatherName").value.trim(),
+        grandFatherName: document.getElementById("grandFatherName").value.trim(),
+        greatGrandFatherName: document.getElementById("greatGrandFatherName").value.trim(),
+        surname: document.getElementById("surname").value.trim(),
+        motherName: document.getElementById("motherName").value.trim(),
+        motherFatherName: document.getElementById("motherFatherName").value.trim(),
+        motherGrandFatherName: document.getElementById("motherGrandFatherName").value.trim(),
+        birthDate: document.getElementById("birthDate").value,
+        birthPlace: document.getElementById("birthPlace").value,
+        idType: document.getElementById("idType").value,
+        issueCountry: document.getElementById("issueCountry").value,
+        includeFatherId: document.getElementById("includeFatherId").checked,
+        fatherIdNumber: document.getElementById("fatherIdNumber").value.trim(),
+        statNumber: document.getElementById("statNumber").value.trim(),
+        gender: document.getElementById("gender").value,
+        nationality: document.getElementById("nationality").value,
+        hometown: document.getElementById("hometown").value.trim(),
+        motherTongue: document.getElementById("motherTongue").value,
+        bloodType: document.getElementById("bloodType").value,
+        religion: document.getElementById("religion").value,
+        phone: document.getElementById("phone").value.trim(),
+        notes: document.getElementById("notes").value.trim(),
+        avatar: currentAvatarBase64
+      };
+
+      try {
+        await window.fbSaveStudent(recordId, record);
+        showToast("تم إرسال وحفظ بيانات الطالب في السيرفر بنجاح!", "success");
+        resetForm();
+      } catch (err) {
+        showToast("حدث خطأ أثناء الحفظ بالسيرفر", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+      }
+    });
+
+    function resetForm() {
+      document.getElementById("emisForm").reset();
+      document.getElementById("fatherIdRow").style.display = "none";
+      currentAvatarBase64 = "";
+      document.getElementById("avatarPreview").style.display = "none";
+      document.getElementById("avatarIcon").style.display = "block";
+
+      requiredFields.forEach(id => {
+        const box = document.getElementById("box-" + id);
+        const wrap = document.getElementById("wrap-" + id);
+        if (box) box.classList.remove("has-error");
+        if (wrap) wrap.classList.remove("show-error");
+      });
+    }
+
+    // تفعيل جلب البيانات من فايربيس للأدمن
+    function fetchRecordsFromServer() {
+      const tbody = document.getElementById("recordsTableBody");
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 24px; color: #1976D2; font-weight:bold;">جاري جلب السجلات من السيرفر...</td></tr>`;
+
+      window.fbListenStudents((records) => {
+        cachedRecords = records;
+        renderAdminTable();
+      });
+    }
+
+    function handleAdminButtonClick() {
+      if (isAdminLoggedIn) {
+        if (document.getElementById("adminSection").style.display === "block") {
+          switchToFormView();
+        } else {
+          switchToAdminView();
+        }
+      } else {
+        document.getElementById("adminPasswordInput").value = "";
+        document.getElementById("passError").style.display = "none";
+        document.getElementById("passwordModal").classList.add("open");
+        setTimeout(() => document.getElementById("adminPasswordInput").focus(), 100);
+      }
+    }
+
+    function closePasswordModal() {
+      document.getElementById("passwordModal").classList.remove("open");
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      if (document.getElementById("adminPasswordInput").value === ADMIN_PASS) {
+        isAdminLoggedIn = true;
+        closePasswordModal();
+        switchToAdminView();
+        showToast("مرحباً بك في لوحة تحكم الأدمن", "success");
+      } else {
+        document.getElementById("passError").style.display = "block";
+      }
+    }
+
+    function switchToAdminView() {
+      document.getElementById("formSection").style.display = "none";
+      document.getElementById("adminSection").style.display = "block";
+      document.getElementById("adminToggleBtn").classList.add("active-admin");
+      document.getElementById("adminBtnText").textContent = "العودة للاستمارة";
+      fetchRecordsFromServer();
+    }
+
+    function switchToFormView() {
+      document.getElementById("adminSection").style.display = "none";
+      document.getElementById("formSection").style.display = "block";
+      document.getElementById("adminToggleBtn").classList.remove("active-admin");
+      document.getElementById("adminBtnText").textContent = "دخول الأدمن";
+    }
+
+    function renderAdminTable() {
+      const records = cachedRecords;
+      const query = document.getElementById("adminSearch").value.trim().toLowerCase();
+
+      document.getElementById("statTotal").textContent = records.length;
+      document.getElementById("statMales").textContent = records.filter(r => r.gender === "ذكر").length;
+      document.getElementById("statFemales").textContent = records.filter(r => r.gender === "أنثى").length;
+
+      const filtered = records.filter(r => {
+        const full = `${r.firstName} ${r.fatherName} ${r.grandFatherName} ${r.greatGrandFatherName} ${r.surname}`.toLowerCase();
+        return full.includes(query) || r.phone.includes(query);
+      });
+
+      const tbody = document.getElementById("recordsTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 24px; color: #777;">لا توجد بيانات طلاب مسجلة حالياً</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, index) => {
+        const fullName = `${r.firstName} ${r.fatherName} ${r.grandFatherName} ${r.greatGrandFatherName} (${r.surname})`;
+        return `
+          <tr>
+            <td>${index + 1}</td>
+            <td><strong>${fullName}</strong></td>
+            <td>${r.birthDate}</td>
+            <td>${r.gender}</td>
+            <td dir="ltr" style="text-align:right;">${r.phone}</td>
+            <td>
+              <button class="btn btn-word btn-sm" onclick="downloadSingleStudentDoc(${r.id})" title="تنزيل المستند">
+                <span class="material-icons" style="font-size:16px;">description</span> تنزيل مستند
+              </button>
+            </td>
+            <td style="display:flex; gap:6px;">
+              <button class="btn btn-primary btn-sm" onclick="viewRecordDetails(${r.id})" title="عرض التفاصيل">
+                <span class="material-icons" style="font-size:16px;">visibility</span>
+              </button>
+              <button class="btn btn-danger" onclick="deleteRecord(${r.id})" title="حذف">
+                <span class="material-icons" style="font-size:16px;">delete</span>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function buildStudentDocHTML(r) {
+      const fullName = `${r.firstName} ${r.fatherName} ${r.grandFatherName} ${r.greatGrandFatherName} - ${r.surname}`;
+      const motherFull = `${r.motherName} ${r.motherFatherName} ${r.motherGrandFatherName}`;
+      const avatarSection = r.avatar
+        ? `<div style="text-align:center; margin-bottom:15px;"><img src="${r.avatar}" width="110" height="110" style="border:2px solid #1976D2; border-radius:6px;" /></div>`
+        : "";
+
+      return `
+        <div dir="rtl" style="font-family: 'Tahoma', sans-serif; direction: rtl; text-align: right;">
+          <h2 style="text-align:center; color:#1976D2; border-bottom:2px solid #1976D2; padding-bottom:8px;">
+            استمارة المعلومات الشخصية - نظام معلومات التربية (EMIS)
+          </h2>
+          ${avatarSection}
+          <table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse:collapse; font-size:13pt; margin-top:10px;">
+            <tr style="background-color:#e3f2fd;"><th colspan="2" style="text-align:right; color:#0d47a1;">أولاً: الاسم الكامل والمعلومات الأساسية</th></tr>
+            <tr><td width="35%"><strong>الاسم الكامل واللقب</strong></td><td>${fullName}</td></tr>
+            <tr><td><strong>اسم الأم الكامل</strong></td><td>${motherFull}</td></tr>
+            <tr><td><strong>تاريخ التولّد</strong></td><td>${r.birthDate || "-"}</td></tr>
+            <tr><td><strong>محل الولادة</strong></td><td>${r.birthPlace || "-"}</td></tr>
+            <tr><td><strong>مسقط الرأس</strong></td><td>${r.hometown || "-"}</td></tr>
+            
+            <tr style="background-color:#e3f2fd;"><th colspan="2" style="text-align:right; color:#0d47a1;">ثانياً: وثيقة التعريف</th></tr>
+            <tr><td><strong>نوع الهوية</strong></td><td>${r.idType || "-"}</td></tr>
+            <tr><td><strong>بلد الإصدار</strong></td><td>${r.issueCountry || "-"}</td></tr>
+            <tr><td><strong>رقم هوية الأب</strong></td><td>${r.includeFatherId ? (r.fatherIdNumber || "مفعل بدون رقم") : "غير مدخل"}</td></tr>
+            <tr><td><strong>الرقم الإحصائي</strong></td><td>${r.statNumber || "-"}</td></tr>
+
+            <tr style="background-color:#e3f2fd;"><th colspan="2" style="text-align:right; color:#0d47a1;">ثالثاً: البيانات الشخصية والتواصل</th></tr>
+            <tr><td><strong>الجنس</strong></td><td>${r.gender || "-"}</td></tr>
+            <tr><td><strong>الجنسية</strong></td><td>${r.nationality || "-"}</td></tr>
+            <tr><td><strong>اللغة الأم</strong></td><td>${r.motherTongue || "-"}</td></tr>
+            <tr><td><strong>فئة الدم</strong></td><td>${r.bloodType || "-"}</td></tr>
+            <tr><td><strong>الديانة</strong></td><td>${r.religion || "-"}</td></tr>
+            <tr><td><strong>رقم الهاتف</strong></td><td dir="ltr" style="text-align:right;">${r.phone || "-"}</td></tr>
+            <tr><td><strong>تاريخ التسجيل</strong></td><td>${r.createdAt || "-"}</td></tr>
+            <tr><td><strong>ملاحظات</strong></td><td>${r.notes || "لا توجد ملاحظات"}</td></tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function downloadSingleStudentDoc(id) {
+      const r = cachedRecords.find(item => item.id === id);
+      if (!r) return;
+
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>استمارة ${r.firstName}</title></head>
+        <body>${buildStudentDocHTML(r)}</body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `استمارة_${r.firstName}_${r.surname}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("تم تنزيل مستند الطالب بنجاح", "success");
+    }
+
+    function downloadAllAsWordDoc() {
+      if (cachedRecords.length === 0) {
+        showToast("لا توجد سجلات لتنزيلها", "error");
+        return;
+      }
+
+      const allPages = cachedRecords.map((r, idx) => {
+        const pageBreak = idx < cachedRecords.length - 1 ? `<br clear="all" style="page-break-before:always" />` : "";
+        return buildStudentDocHTML(r) + pageBreak;
+      }).join("");
+
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>جميع استمارات الطلاب</title></head>
+        <body>${allPages}</body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `سجل_الطلاب_الشامل_${new Date().toISOString().slice(0,10)}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("تم تنزيل المستند الشامل", "success");
+    }
+
+    function viewRecordDetails(id) {
+      const r = cachedRecords.find(item => item.id === id);
+      if (!r) return;
+
+      const content = document.getElementById("detailModalContent");
+      content.innerHTML = `
+        ${r.avatar ? `<div style="text-align:center; margin-bottom:14px;"><img src="${r.avatar}" style="width:95px; height:95px; border-radius:8px; object-fit:cover; border:2px solid var(--q-primary);"></div>` : ""}
+        <div class="detail-grid">
+          <div class="detail-item"><strong>الاسم الرباعي واللقب</strong>${r.firstName} ${r.fatherName} ${r.grandFatherName} ${r.greatGrandFatherName} (${r.surname})</div>
+          <div class="detail-item"><strong>اسم الأم الكامل</strong>${r.motherName} ${r.motherFatherName} ${r.motherGrandFatherName}</div>
+          <div class="detail-item"><strong>تاريخ التولّد</strong>${r.birthDate}</div>
+          <div class="detail-item"><strong>محل الولادة</strong>${r.birthPlace || "-"}</div>
+          <div class="detail-item"><strong>نوع الهوية</strong>${r.idType}</div>
+          <div class="detail-item"><strong>بلد الإصدار</strong>${r.issueCountry}</div>
+          <div class="detail-item"><strong>هوية الأب</strong>${r.includeFatherId ? (r.fatherIdNumber || "نعم") : "غير مدخلة"}</div>
+          <div class="detail-item"><strong>الرقم الإحصائي</strong>${r.statNumber || "-"}</div>
+          <div class="detail-item"><strong>الجنس</strong>${r.gender}</div>
+          <div class="detail-item"><strong>الجنسية</strong>${r.nationality}</div>
+          <div class="detail-item"><strong>مسقط الرأس</strong>${r.hometown || "-"}</div>
+          <div class="detail-item"><strong>اللغة الأم</strong>${r.motherTongue}</div>
+          <div class="detail-item"><strong>فئة الدم</strong>${r.bloodType || "-"}</div>
+          <div class="detail-item"><strong>الديانة</strong>${r.religion}</div>
+          <div class="detail-item"><strong>رقم الهاتف</strong>${r.phone}</div>
+          <div class="detail-item"><strong>تاريخ التسجيل</strong>${r.createdAt}</div>
+          <div class="detail-item" style="grid-column: 1 / -1;"><strong>ملاحظات</strong>${r.notes || "لا توجد"}</div>
+        </div>
+      `;
+
+      document.getElementById("detailModalFooter").innerHTML = `
+        <button class="btn btn-word btn-sm" onclick="downloadSingleStudentDoc(${r.id})">
+          <span class="material-icons">description</span> تنزيل كملف مستند (Word)
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="closeDetailModal()">إغلاق</button>
+      `;
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.remove("open");
+    }
+
+    async function deleteRecord(id) {
+      if (!confirm("هل أنت متأكد من حذف بيانات هذا الطالب من السيرفر؟")) return;
+      try {
+        await window.fbDeleteStudent(id);
+        showToast("تم حذف السجل من السيرفر", "success");
+      } catch {
+        showToast("فشل الحذف من السيرفر", "error");
+      }
+    }
+
+    function exportToCSV() {
+      const records = cachedRecords;
+      if (records.length === 0) {
+        showToast("لا توجد بيانات للتصدير", "error");
+        return;
+      }
+
+      const headers = [
+        "الاسم", "اسم الأب", "اسم والد الأب", "اسم جد الأب", "اللقب",
+        "اسم الأم", "اسم والد الأم", "اسم جد الأم", "تاريخ التولد",
+        "محل الولادة", "نوع الهوية", "بلد الإصدار", "رقم هوية الأب",
+        "الرقم الإحصائي", "الجنس", "الجنسية", "مسقط الرأس",
+        "اللغة الأم", "فئة الدم", "الديانة", "رقم الهاتف", "ملاحظات", "تاريخ التسجيل"
+      ];
+
+      const rows = records.map(r => [
+        r.firstName, r.fatherName, r.grandFatherName, r.greatGrandFatherName, r.surname,
+        r.motherName, r.motherFatherName, r.motherGrandFatherName, r.birthDate,
+        r.birthPlace, r.idType, r.issueCountry, r.fatherIdNumber,
+        r.statNumber, r.gender, r.nationality, r.hometown,
+        r.motherTongue, r.bloodType, r.religion, r.phone, r.notes, r.createdAt
+      ].map(val => `"${(val || "").replace(/"/g, '""')}"`).join(","));
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `بيانات_الطلاب_EMIS_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(message, type = "success") {
+      const toast = document.getElementById("toast");
+      const icon = document.getElementById("toastIcon");
+      document.getElementById("toastMsg").textContent = message;
+      toast.className = `toast ${type} show`;
+      icon.textContent = type === "success" ? "check_circle" : "error";
+      setTimeout(() => { toast.classList.remove("show"); }, 3200);
+    }
+  </script>
+</body>
+</html>
