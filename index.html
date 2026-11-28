@@ -433,7 +433,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    // جعل الدوال متاحة عالمياً في المتصفح
     window.fbSaveStudent = async function(recordId, recordData) {
       await set(ref(db, 'students/' + recordId), recordData);
     };
@@ -609,19 +608,13 @@
         <hr class="q-separator">
 
         <div class="form-row">
-          <label class="form-label" for="idType">نوع الهوية <span class="required-star">*</span></label>
-          <div class="field-wrapper" id="wrap-idType">
-            <div class="q-input-box" id="box-idType">
-              <select id="idType" required>
-                <option value="">اختر نوع الهوية</option>
-                <option value="البطاقة الوطنية الموحدة">البطاقة الوطنية الموحدة</option>
-                <option value="هوية الأحوال المدنية">هوية الأحوال المدنية</option>
-                <option value="جواز سفر">جواز سفر</option>
-                <option value="بطاقة سكن">بطاقة سكن</option>
-              </select>
+          <label class="form-label" for="nationalIdNumber">رقم البطاقة الوطنية <span class="required-star">*</span></label>
+          <div class="field-wrapper" id="wrap-nationalIdNumber">
+            <div class="q-input-box" id="box-nationalIdNumber">
+              <input type="text" id="nationalIdNumber" placeholder="أدخل رقم البطاقة الوطنية" required>
               <span class="material-icons error-icon">error</span>
             </div>
-            <div class="error-message">نوع الهوية مطلوب</div>
+            <div class="error-message">رقم البطاقة الوطنية مطلوب</div>
           </div>
         </div>
 
@@ -850,7 +843,7 @@
       <div class="search-bar">
         <div class="q-input-box">
           <span class="material-icons" style="color: #888; margin-left: 8px;">search</span>
-          <input type="text" id="adminSearch" placeholder="ابحث بالاسم الرباعي، اللقب، أو رقم الهاتف..." onkeyup="renderAdminTable()">
+          <input type="text" id="adminSearch" placeholder="ابحث بالاسم الرباعي، اللقب، رقم البطاقة الوطنية، أو الهاتف..." onkeyup="renderAdminTable()">
         </div>
       </div>
 
@@ -926,7 +919,7 @@
     const requiredFields = [
       "firstName", "fatherName", "grandFatherName", "greatGrandFatherName", "surname",
       "motherName", "motherFatherName", "motherGrandFatherName", "birthDate",
-      "idType", "issueCountry", "gender", "nationality", "motherTongue", "religion", "phone"
+      "nationalIdNumber", "issueCountry", "gender", "nationality", "motherTongue", "religion", "phone"
     ];
 
     requiredFields.forEach(id => {
@@ -1041,7 +1034,7 @@
         motherGrandFatherName: document.getElementById("motherGrandFatherName").value.trim(),
         birthDate: document.getElementById("birthDate").value,
         birthPlace: document.getElementById("birthPlace").value,
-        idType: document.getElementById("idType").value,
+        nationalIdNumber: document.getElementById("nationalIdNumber").value.trim(),
         issueCountry: document.getElementById("issueCountry").value,
         includeFatherId: document.getElementById("includeFatherId").checked,
         fatherIdNumber: document.getElementById("fatherIdNumber").value.trim(),
@@ -1084,7 +1077,6 @@
       });
     }
 
-    // تفعيل جلب البيانات من فايربيس للأدمن
     function fetchRecordsFromServer() {
       const tbody = document.getElementById("recordsTableBody");
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 24px; color: #1976D2; font-weight:bold;">جاري جلب السجلات من السيرفر...</td></tr>`;
@@ -1151,7 +1143,8 @@
 
       const filtered = records.filter(r => {
         const full = `${r.firstName} ${r.fatherName} ${r.grandFatherName} ${r.greatGrandFatherName} ${r.surname}`.toLowerCase();
-        return full.includes(query) || r.phone.includes(query);
+        const natId = (r.nationalIdNumber || "").toLowerCase();
+        return full.includes(query) || r.phone.includes(query) || natId.includes(query);
       });
 
       const tbody = document.getElementById("recordsTableBody");
@@ -1187,6 +1180,7 @@
       }).join("");
     }
 
+    // بناء مستند Word بدون رقم البطاقة الوطنية
     function buildStudentDocHTML(r) {
       const fullName = `${r.firstName} ${r.fatherName} ${r.grandFatherName} ${r.greatGrandFatherName} - ${r.surname}`;
       const motherFull = `${r.motherName} ${r.motherFatherName} ${r.motherGrandFatherName}`;
@@ -1209,7 +1203,6 @@
             <tr><td><strong>مسقط الرأس</strong></td><td>${r.hometown || "-"}</td></tr>
             
             <tr style="background-color:#e3f2fd;"><th colspan="2" style="text-align:right; color:#0d47a1;">ثانياً: وثيقة التعريف</th></tr>
-            <tr><td><strong>نوع الهوية</strong></td><td>${r.idType || "-"}</td></tr>
             <tr><td><strong>بلد الإصدار</strong></td><td>${r.issueCountry || "-"}</td></tr>
             <tr><td><strong>رقم هوية الأب</strong></td><td>${r.includeFatherId ? (r.fatherIdNumber || "مفعل بدون رقم") : "غير مدخل"}</td></tr>
             <tr><td><strong>الرقم الإحصائي</strong></td><td>${r.statNumber || "-"}</td></tr>
@@ -1281,6 +1274,7 @@
       showToast("تم تنزيل المستند الشامل", "success");
     }
 
+    // عرض التفاصيل داخل لوحة الأدمن (يحتوي على رقم البطاقة الوطنية)
     function viewRecordDetails(id) {
       const r = cachedRecords.find(item => item.id === id);
       if (!r) return;
@@ -1293,7 +1287,7 @@
           <div class="detail-item"><strong>اسم الأم الكامل</strong>${r.motherName} ${r.motherFatherName} ${r.motherGrandFatherName}</div>
           <div class="detail-item"><strong>تاريخ التولّد</strong>${r.birthDate}</div>
           <div class="detail-item"><strong>محل الولادة</strong>${r.birthPlace || "-"}</div>
-          <div class="detail-item"><strong>نوع الهوية</strong>${r.idType}</div>
+          <div class="detail-item" style="border-color: var(--q-primary); background: #eef6ff;"><strong>رقم البطاقة الوطنية</strong>${r.nationalIdNumber || "-"}</div>
           <div class="detail-item"><strong>بلد الإصدار</strong>${r.issueCountry}</div>
           <div class="detail-item"><strong>هوية الأب</strong>${r.includeFatherId ? (r.fatherIdNumber || "نعم") : "غير مدخلة"}</div>
           <div class="detail-item"><strong>الرقم الإحصائي</strong>${r.statNumber || "-"}</div>
@@ -1333,6 +1327,7 @@
       }
     }
 
+    // تصدير Excel بدون رقم البطاقة الوطنية
     function exportToCSV() {
       const records = cachedRecords;
       if (records.length === 0) {
@@ -1343,7 +1338,7 @@
       const headers = [
         "الاسم", "اسم الأب", "اسم والد الأب", "اسم جد الأب", "اللقب",
         "اسم الأم", "اسم والد الأم", "اسم جد الأم", "تاريخ التولد",
-        "محل الولادة", "نوع الهوية", "بلد الإصدار", "رقم هوية الأب",
+        "محل الولادة", "بلد الإصدار", "رقم هوية الأب",
         "الرقم الإحصائي", "الجنس", "الجنسية", "مسقط الرأس",
         "اللغة الأم", "فئة الدم", "الديانة", "رقم الهاتف", "ملاحظات", "تاريخ التسجيل"
       ];
@@ -1351,7 +1346,7 @@
       const rows = records.map(r => [
         r.firstName, r.fatherName, r.grandFatherName, r.greatGrandFatherName, r.surname,
         r.motherName, r.motherFatherName, r.motherGrandFatherName, r.birthDate,
-        r.birthPlace, r.idType, r.issueCountry, r.fatherIdNumber,
+        r.birthPlace, r.issueCountry, r.fatherIdNumber,
         r.statNumber, r.gender, r.nationality, r.hometown,
         r.motherTongue, r.bloodType, r.religion, r.phone, r.notes, r.createdAt
       ].map(val => `"${(val || "").replace(/"/g, '""')}"`).join(","));
